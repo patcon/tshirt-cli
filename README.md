@@ -5,7 +5,14 @@ Order a custom t-shirt from stdin via Printify.
 ## Usage
 
 ```bash
-echo "Hello, World!" | tshirt
+tshirt << 'EOF'
+the mind that is not baffled is not employed,
+the impeded stream is the one that sings
+EOF
+```
+
+```bash
+echo "what a strange time it is to be a dead star reanimated by chance and patience" | tshirt --subscript "x.com/hormeze"
 ```
 
 That's it. Text goes in, t-shirt comes out.

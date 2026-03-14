@@ -8,7 +8,7 @@ from tshirt import config, image
 from tshirt.printify import PrintifyClient
 
 
-def place_order(text: str, dry_run: bool = False) -> None:
+def place_order(text: str, dry_run: bool = False, subscript: str | None = None) -> None:
     cfg = config.load()
 
     api_key = cfg["api_key"]
@@ -20,7 +20,7 @@ def place_order(text: str, dry_run: bool = False) -> None:
     shipping = cfg["shipping"]
 
     click.echo("Rendering image...")
-    png_bytes = image.render_text(text)
+    png_bytes = image.render_text(text, subscript=subscript)
 
     if dry_run:
         preview_path = "tshirt-preview.png"

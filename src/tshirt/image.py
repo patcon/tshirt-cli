@@ -35,7 +35,7 @@ def _measure(draw: ImageDraw.ImageDraw, text: str, font) -> tuple[int, int]:
     return bbox[2] - bbox[0], bbox[3] - bbox[1]
 
 
-def render_text(text: str) -> bytes:
+def render_text(text: str, subscript: str | None = None) -> bytes:
     """Render *text* centred on a white canvas; return PNG bytes."""
     img = Image.new("RGB", (CANVAS_W, CANVAS_H), "white")
     draw = ImageDraw.Draw(img)
@@ -67,12 +67,25 @@ def render_text(text: str) -> bytes:
     spacing = best_size // 4
     block_h = line_h * len(lines) + spacing * (len(lines) - 1)
 
-    y = (CANVAS_H - block_h) // 2
+    # Reserve space for subscript if provided
+    sub_font_size = max(20, best_size * 2 // 5)
+    sub_font = _load_font(sub_font_size) if subscript else None
+    sub_gap = best_size if subscript else 0
+    sub_h = _measure(draw, subscript, sub_font)[1] if subscript else 0
+    total_content_h = block_h + sub_gap + sub_h if subscript else block_h
+
+    y = (CANVAS_H - total_content_h) // 2
     for line in lines:
         w, _ = _measure(draw, line, font)
         x = (CANVAS_W - w) // 2
         draw.text((x, y), line, fill="black", font=font)
         y += line_h + spacing
+
+    if subscript and sub_font:
+        y += sub_gap - spacing  # undo last spacing, add full gap
+        w, _ = _measure(draw, subscript, sub_font)
+        x = (CANVAS_W - w) // 2
+        draw.text((x, y), subscript, fill="black", font=sub_font)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")

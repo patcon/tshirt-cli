@@ -7,8 +7,9 @@ import click
 
 @click.group(invoke_without_command=True)
 @click.option("--dry-run", is_flag=True, help="Render image and create product, but skip placing the order.")
+@click.option("--subscript", default=None, help="Smaller attribution text rendered below the main text.")
 @click.pass_context
-def main(ctx: click.Context, dry_run: bool) -> None:
+def main(ctx: click.Context, dry_run: bool, subscript: str | None) -> None:
     """Order a custom t-shirt from stdin text via Printify.
 
     Pipe text to place an order:
@@ -35,7 +36,7 @@ def main(ctx: click.Context, dry_run: bool) -> None:
     from tshirt.order import place_order
 
     try:
-        place_order(text, dry_run=dry_run)
+        place_order(text, dry_run=dry_run, subscript=subscript)
     except FileNotFoundError as exc:
         raise click.ClickException(str(exc))
     except RuntimeError as exc:
